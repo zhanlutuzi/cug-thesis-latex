@@ -94,8 +94,8 @@
             <path d="M8 7h7M8 11h7M8 15h4"/>
           </svg>
         </div>
-        <h3>完整 16 部分顺序覆盖</h3>
-        <p>封面、中英文题名页、原创性声明、导师承诺书、使用授权书、作者简介、答辩委员会名单、中英文摘要、目录、图表清单、正文、参考文献、致谢与附录一应俱全。</p>
+        <h3>完整前置与主体结构覆盖</h3>
+        <p>封面、中英文题名页、原创性声明、<strong>2027 版 AI 工具使用声明</strong>、导师承诺书、使用授权书、作者简介、答辩委员会名单、中英文摘要、目录、图表清单、正文、参考文献、致谢与附录一应俱全。</p>
       </div>
 
       <div class="card">
@@ -234,6 +234,7 @@
           <span class="form-label">3. 输出场景开关</span>
           <div class="toggle-grid">
             <label class="toggle-item"><input type="checkbox" id="optCover" checked /> 输出中文封面 (cover)</label>
+            <label class="toggle-item"><input type="checkbox" id="optAI" checked /> AI 工具使用声明 (aideclaration)</label>
             <label class="toggle-item"><input type="checkbox" id="optBlind" /> 盲审遮罩模式 (blind)</label>
             <label class="toggle-item"><input type="checkbox" id="optPrint" /> 双面印刷补白 (print)</label>
             <label class="toggle-item"><input type="checkbox" id="optSpine" /> 末尾附书脊页 (spine)</label>
@@ -448,6 +449,7 @@ make clean</pre>
       degree: 'master',
       bibstyle: 'numerical',
       cover: true,
+      aideclaration: true,
       blind: false,
       print: false,
       spine: false
@@ -468,6 +470,7 @@ make clean</pre>
         `  bibstyle=${state.bibstyle},`,
         `  fontset=auto,`,
         `  cover=${state.cover},`,
+        `  aideclaration=${state.aideclaration},`,
         `  blind=${state.blind},`,
         `  print=${state.print},`,
         `  spine=${state.spine}`
@@ -492,6 +495,7 @@ make clean</pre>
     bindGroup('degreeGroup', 'degree');
     bindGroup('bibGroup', 'bibstyle');
     document.getElementById('optCover').addEventListener('change', e => { state.cover = e.target.checked; renderConfig(); });
+    document.getElementById('optAI').addEventListener('change', e => { state.aideclaration = e.target.checked; renderConfig(); });
     document.getElementById('optBlind').addEventListener('change', e => { state.blind = e.target.checked; renderConfig(); });
     document.getElementById('optPrint').addEventListener('change', e => { state.print = e.target.checked; renderConfig(); });
     document.getElementById('optSpine').addEventListener('change', e => { state.spine = e.target.checked; renderConfig(); });

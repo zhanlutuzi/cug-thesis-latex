@@ -10,6 +10,7 @@
 %   bibstyle = numerical(顺序编码制，默认) | authoryear(著者-出版年制)
 %   fontset  = auto(自动检测，默认) | mac | windows | fandol
 %   cover    = true(输出中文封面，默认) | false(学校统一印制封面时关闭)
+%   aideclaration = true(输出AI工具使用声明，2027年起必交，默认) | false(关闭)
 %   spine    = false(默认) | true(末尾附加竖排书脊页)
 %   blind    = false(默认) | true(盲审模式，自动隐藏个人信息)
 %   print    = false(电子版，默认) | true(双面印刷模式，中文摘要从奇数页起)
@@ -20,6 +21,7 @@
   bibstyle=numerical,
   fontset=auto,
   cover=true,
+  aideclaration=true,
   spine=false,
   blind=false,
   print=false
@@ -74,15 +76,26 @@
   author-sig        = {},
   supervisor-sig    = {},
   sig-date          = {},
+  % 附件3-2：研究生人工智能（AI）工具使用声明（2027年起所有学位论文必交，位于原创性声明之后）
+  % ai-used = none(默认，留空打印后手写勾选) | false(自动勾选“未使用任何AI工具”) | true(自动勾选“使用了AI工具”)
+  ai-used           = none,
+  % 当 ai-used = true 时按需填写以下字段：
+  ai-tools          = {},       % 例如：{ChatGPT-4o、DeepSeek-R1}（写明名称及版本号）
+  ai-info           = false,    % 勾选：获取信息
+  ai-organize       = false,    % 勾选：整理资料
+  ai-idea           = false,    % 勾选：启发思路
+  ai-data           = false,    % 勾选：处理数据
+  ai-polish         = false,    % 勾选：润色专业表达
+  ai-other          = {},       % 填写则自动勾选“其他”并填入下划线（写明具体行为）
 }
 
 % ============================================================================
-% 正文开始（严格遵循规范第1章规定的 16 个组成部分先后顺序）
+% 正文开始（严格遵循规范第1章及2027年AI声明更新后的组成部分先后顺序）
 % ============================================================================
 \begin{document}
 
 % 1. 中文封面  2. 中文题名页  3. 英文题名页
-% 4. 原创性声明  5. 导师承诺书  6. 使用授权书
+% 4. 原创性声明  5. AI工具使用声明（紧随原创性声明之后）  6. 导师承诺书  7. 使用授权书
 \makefrontpages
 
 % 7. 作者简介（规范1.6、附件6）

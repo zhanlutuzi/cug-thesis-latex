@@ -21,6 +21,7 @@
 \tl_new:N \g_cug_fontset_tl
 \bool_new:N \g_cug_blind_bool
 \bool_new:N \g_cug_cover_bool
+\bool_new:N \g_cug_aideclaration_bool
 \bool_new:N \g_cug_spine_bool
 \bool_new:N \g_cug_frontheader_bool
 \bool_new:N \g_cug_openright_bool
@@ -60,6 +61,11 @@
     cover .initial:n = true,
     cover .default:n = true,
 
+    % 是否输出《研究生人工智能（AI）工具使用声明》（附件3-2，2027年起所有学位论文必交，默认开启）
+    aideclaration .bool_gset:N = \g_cug_aideclaration_bool,
+    aideclaration .initial:n = true,
+    aideclaration .default:n = true,
+
     % 是否在文档末尾附加书脊页（第3.3节）
     spine .bool_gset:N = \g_cug_spine_bool,
     spine .initial:n = false,
@@ -94,6 +100,7 @@
 \cs_new:Npn \cug@fontset { \g_cug_fontset_tl }
 \cs_new:Npn \cug@ifblind { \bool_if:NTF \g_cug_blind_bool }
 \cs_new:Npn \cug@ifcover { \bool_if:NTF \g_cug_cover_bool }
+\cs_new:Npn \cug@ifaideclaration { \bool_if:NTF \g_cug_aideclaration_bool }
 \cs_new:Npn \cug@ifspine { \bool_if:NTF \g_cug_spine_bool }
 \cs_new:Npn \cug@iffrontheader { \bool_if:NTF \g_cug_frontheader_bool }
 \cs_new:Npn \cug@ifprint { \bool_if:NTF \g_cug_print_bool }
@@ -133,6 +140,8 @@
 \RequirePackage{titletoc}
 \RequirePackage{siunitx}
 \RequirePackage{pifont}
+\RequirePackage[normalem]{ulem}
+\RequirePackage{tikz}
 \RequirePackage[perpage]{footmisc}
 \RequirePackage{pdfpages}
 \RequirePackage[
@@ -329,8 +338,17 @@
 \tl_new:N \g_cug_author_sig_tl          % 作者电子签名图片路径（可选）
 \tl_new:N \g_cug_supervisor_sig_tl      % 导师电子签名图片路径（可选）
 \tl_new:N \g_cug_sig_date_tl            % 声明签字日期（可选）
+\tl_new:N \g_cug_ai_used_tl             % AI工具使用状态：none(留空手写，默认) | false(未使用) | true(已使用)
+\tl_new:N \g_cug_ai_tools_tl            % 使用的AI工具名称及版本号
+\bool_new:N \g_cug_ai_info_bool         % 勾选：获取信息
+\bool_new:N \g_cug_ai_organize_bool     % 勾选：整理资料
+\bool_new:N \g_cug_ai_idea_bool         % 勾选：启发思路
+\bool_new:N \g_cug_ai_data_bool         % 勾选：处理数据
+\bool_new:N \g_cug_ai_polish_bool       % 勾选：润色专业表达
+\tl_new:N \g_cug_ai_other_tl            % 勾选其他并填写具体行为（留空则不勾选）
 
 \tl_gset:Nn \g_cug_schoolcode_tl { 10491 }
+\tl_gset:Nn \g_cug_ai_used_tl { none }
 
 \keys_define:nn { cugsetup }
   {
@@ -361,6 +379,20 @@
     author-sig        .tl_gset:N = \g_cug_author_sig_tl,
     supervisor-sig    .tl_gset:N = \g_cug_supervisor_sig_tl,
     sig-date          .tl_gset:N = \g_cug_sig_date_tl,
+    ai-used           .choices:nn = { none, false, true }
+      { \tl_gset:Nx \g_cug_ai_used_tl { \l_keys_choice_tl } },
+    ai-tools          .tl_gset:N = \g_cug_ai_tools_tl,
+    ai-info           .bool_gset:N = \g_cug_ai_info_bool,
+    ai-info           .default:n = true,
+    ai-organize       .bool_gset:N = \g_cug_ai_organize_bool,
+    ai-organize       .default:n = true,
+    ai-idea           .bool_gset:N = \g_cug_ai_idea_bool,
+    ai-idea           .default:n = true,
+    ai-data           .bool_gset:N = \g_cug_ai_data_bool,
+    ai-data           .default:n = true,
+    ai-polish         .bool_gset:N = \g_cug_ai_polish_bool,
+    ai-polish         .default:n = true,
+    ai-other          .tl_gset:N = \g_cug_ai_other_tl,
   }
 
 \NewDocumentCommand{\cugsetup}{m}
@@ -487,6 +519,15 @@
 \cs_new:Npn \cug@get@author@sig { \tl_use:N \g_cug_author_sig_tl }
 \cs_new:Npn \cug@get@supervisor@sig { \tl_use:N \g_cug_supervisor_sig_tl }
 \cs_new:Npn \cug@get@sig@date { \tl_use:N \g_cug_sig_date_tl }
+\cs_new:Npn \cug@get@ai@tools { \tl_use:N \g_cug_ai_tools_tl }
+\cs_new:Npn \cug@get@ai@other { \tl_use:N \g_cug_ai_other_tl }
+\cs_new:Npn \cug@if@ai@unused #1#2 { \str_if_eq:VnTF \g_cug_ai_used_tl { false } { #1 } { #2 } }
+\cs_new:Npn \cug@if@ai@used #1#2 { \str_if_eq:VnTF \g_cug_ai_used_tl { true } { #1 } { #2 } }
+\cs_new:Npn \cug@if@ai@info { \bool_if:NTF \g_cug_ai_info_bool }
+\cs_new:Npn \cug@if@ai@organize { \bool_if:NTF \g_cug_ai_organize_bool }
+\cs_new:Npn \cug@if@ai@idea { \bool_if:NTF \g_cug_ai_idea_bool }
+\cs_new:Npn \cug@if@ai@data { \bool_if:NTF \g_cug_ai_data_bool }
+\cs_new:Npn \cug@if@ai@polish { \bool_if:NTF \g_cug_ai_polish_bool }
 
 \cs_new:Npn \cug@ifempty #1#2#3 { \tl_if_blank:eTF { #1 } { #2 } { #3 } }
 
@@ -548,7 +589,7 @@
   }%
 }
 
-\AtBeginDocument{\pagenumbering{Alph}\pagestyle{cugempty}\cug@set@plain@to{cugempty}}
+\AtBeginDocument{\pagenumbering{alph}\pagestyle{cugempty}\cug@set@plain@to{cugempty}}
 
 % 前置双面部分（摘要、Abstract、目录、图表清单）起始命令
 \newcommand{\cugfrontmatter}{%
@@ -1124,12 +1165,106 @@
   \clearpage
 }
 
-% 一键生成前五项前置页（封面 + 中英文题名页 + 三项声明授权书）
+% 矢量复选框（用于附件3-2 AI工具使用声明，不依赖外部符号字体）
+\newcommand{\cug@box@unchecked}{%
+  {\setlength{\unitlength}{1pt}\raisebox{-0.12ex}{\framebox(9,9){}}}%
+}
+\newcommand{\cug@box@checked}{%
+  {\setlength{\unitlength}{1pt}\raisebox{-0.12ex}{\framebox(9,9){\makebox(0,0){\fontsize{8.5bp}{8.5bp}\selectfont\ding{51}}}}}%
+}
+\newcommand{\cug@ai@blank}[2]{%
+  \cug@ifempty{#1}{\underline{\hspace{#2}}}{\uline{\hspace{0.4em}#1\hspace{0.4em}}}%
+}
+
+% 附件3-2：研究生人工智能（AI）工具使用声明（位于《原创性声明》之后，2027年起必交）
+\newcommand{\makeaideclaration}{%
+  \clearpage
+  \thispagestyle{cugempty}%
+  \begingroup
+    \cug@pagetitle{20bp}{18bp}{\songti\bfseries\fontsize{16bp}{24bp}\selectfont}{%
+      中国地质大学（武汉）\\研究生人工智能（AI）工具使用声明%
+    }%
+
+    {\songti\fontsize{14bp}{24bp}\selectfont
+      \noindent\textbf{本人在学位论文/实践成果的研究和形成全过程中：}\par
+      \vspace{8bp}%
+
+      \noindent
+      \begin{tikzpicture}
+        \node[
+          inner xsep=10bp,
+          inner ysep=10bp,
+          text width=\dimexpr\textwidth-20bp-1.6pt\relax,
+          align=justify
+        ] (airow1) {%
+          \songti\fontsize{14bp}{23bp}\selectfont
+          \noindent
+          \cug@if@ai@unused{\cug@box@checked}{\cug@box@unchecked}\hspace{0.4em}%
+          未使用任何AI工具，全部研究工作由本人独立完成，不存在隐瞒AI工具使用情况。如有隐瞒，本人自愿承担由此产生的全部责任。%
+        };
+        \node[
+          anchor=north west,
+          inner xsep=10bp,
+          inner ysep=10bp,
+          text width=\dimexpr\textwidth-20bp-1.6pt\relax,
+          align=justify
+        ] (airow2) at (airow1.south west) {%
+          \songti\fontsize{14bp}{23bp}\selectfont
+          \noindent
+          \cug@if@ai@used{\cug@box@checked}{\cug@box@unchecked}\hspace{0.4em}%
+          在指导教师知晓并同意的前提下，使用了\cug@ai@blank{\cug@get@ai@tools}{4.8cm}等AI工具（写明名称及版本号）开展了：\par
+          \vspace{4bp}%
+          {\setlength{\parindent}{4\ccwd}%
+            \par\indent
+            \cug@if@ai@info{\cug@box@checked}{\cug@box@unchecked}\hspace{0.35em}获取信息\hspace{1.4em}%
+            \cug@if@ai@organize{\cug@box@checked}{\cug@box@unchecked}\hspace{0.35em}整理资料\hspace{1.4em}%
+            \cug@if@ai@idea{\cug@box@checked}{\cug@box@unchecked}\hspace{0.35em}启发思路\par
+            \par\indent
+            \cug@if@ai@data{\cug@box@checked}{\cug@box@unchecked}\hspace{0.35em}处理数据\hspace{1.4em}%
+            \cug@if@ai@polish{\cug@box@checked}{\cug@box@unchecked}\hspace{0.35em}润色专业表达\par
+            \par\indent
+            \cug@ifempty{\cug@get@ai@other}{\cug@box@unchecked}{\cug@box@checked}\hspace{0.35em}%
+            其他\cug@ai@blank{\cug@get@ai@other}{5.0cm}{\fontsize{12bp}{20bp}\selectfont （写明具体行为）}\par
+          }%
+          \vspace{4bp}%
+          {\setlength{\parindent}{2\ccwd}%
+            \par\indent
+            所有AI生成内容均经过本人核查、论证并作出实质性修改，确保内容符合学术规范和研究意图，同时保留了可追溯或可验证依据；学位论文/实践成果的核心论点、创新贡献、原始数据与图表、逻辑框架及最终学术观点均由本人在导师指导下提出并独立完成。\par
+          }%
+        };
+        \draw[line width=0.8pt, dash pattern=on 4pt off 3pt]
+          (airow1.north west) rectangle (airow2.south east);
+        \draw[line width=0.8pt, dash pattern=on 4pt off 3pt]
+          (airow1.south west) -- (airow1.south east);
+      \end{tikzpicture}
+
+      \vspace{14bp}%
+      \noindent\textbf{本人对学位论文/实践成果的全部内容承担学术责任。}\par
+
+      \vspace{1.2cm}%
+      \begin{flushright}
+        \songti\fontsize{14bp}{28bp}\selectfont
+        研究生签名：\cug@ifblind{\underline{\hspace{4.8cm}}}{%
+          \cug@ifempty{\cug@get@author@sig}{\underline{\hspace{4.8cm}}}{%
+            \underline{\makebox[4.8cm][c]{\raisebox{-0.25\height}{\includegraphics[height=1.0cm]{\cug@get@author@sig}}}}%
+          }%
+        }\\[0.5em]
+        日期：\cug@ifempty{\cug@get@sig@date}{\underline{\hspace{4.8cm}}}{%
+          \underline{\makebox[4.8cm][c]{\cug@get@sig@date}}%
+        }%
+      \end{flushright}
+    }
+  \endgroup
+  \clearpage
+}
+
+% 一键生成前置页（封面 + 中英文题名页 + 原创性声明 + AI工具使用声明 + 导师承诺书 + 使用授权书）
 \newcommand{\makefrontpages}{%
   \cug@ifcover{\makecover}{}%
   \maketitlepagezh
   \maketitlepageen
   \makeoriginality
+  \cug@ifaideclaration{\makeaideclaration}{}%
   \makesupervisorpromise
   \makeauthorization
 }

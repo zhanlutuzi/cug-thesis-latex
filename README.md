@@ -86,6 +86,7 @@ xelatex main.tex
 | `bibstyle` | `numerical`（默认）<br>`authoryear` | `numerical`：GB/T 7714 顺序编码制（正文上标 `[1]`）；<br>`authoryear`：GB/T 7714 著者-出版年制。 |
 | `fontset` | `auto`（默认）<br>`mac` / `windows` / `fandol` | 自动检测系统字体（Windows 用宋体/黑体/仿宋/Times New Roman；macOS 下宋体优先自动调用本机 Microsoft Word 内置 `SimSun`，未装 Word 时回退 `Songti SC`，黑体/仿宋保持 macOS 系统字体；Linux/Overleaf 自动回退 TeX Live 内置 Fandol 字体）。 |
 | `cover` | `true`（默认）<br>`false` | 是否输出中文封面。提交学校统一印制固定封面时，设为 `false` 即可直接从中文题名页开始。 |
+| `aideclaration` | `true`（默认）<br>`false` | 是否输出《研究生人工智能（AI）工具使用声明》（附件 3-2，位于《原创性声明》之后；2027 年起所有学位论文/实践成果报告必交，如暂不需要可设为 `false`）。 |
 | `spine` | `false`（默认）<br>`true` | 设为 `true` 时，在 PDF 最后一页生成仿宋竖排书脊（规范 3.3）。 |
 | `blind` | `false`（默认）<br>`true` | **盲审模式**：自动将作者姓名、学号、导师姓名替换为 `******`，隐藏签名图片及偶数页页眉中的姓名。 |
 | `print` | `false`（默认）<br>`true` | **双面印刷模式**：规范 3.10 规定自中文摘要起双面印刷，之前部分单面印刷；开启后会在中文摘要与第一章前自动补空白页使其落在奇数页。电子提交版保持 `false` 即可。 |
@@ -150,6 +151,15 @@ xelatex main.tex
   author-sig        = {},                         % 例如 figures/sig_author.png
   supervisor-sig    = {},                         % 例如 figures/sig_supervisor.png
   sig-date          = {},                         % 例如 2026年5月20日（留空则显示“  年  月  日”）
+  % 附件 3-2：研究生人工智能（AI）工具使用声明（2027 年起必交，紧随原创性声明之后）
+  ai-used           = none,                       % none(留空手写) | false(勾选未使用) | true(勾选已使用)
+  ai-tools          = {},                         % 例：{ChatGPT-4o、DeepSeek-R1}（名称及版本号）
+  ai-info           = false,                      % 勾选：获取信息
+  ai-organize       = false,                      % 勾选：整理资料
+  ai-idea           = false,                      % 勾选：启发思路
+  ai-data           = false,                      % 勾选：处理数据
+  ai-polish         = false,                      % 勾选：润色专业表达
+  ai-other          = {},                         % 填写即自动勾选“其他”并填入具体行为
 }
 ```
 
